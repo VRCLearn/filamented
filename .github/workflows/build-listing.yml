@@ -7,7 +7,6 @@ on:
     paths:
       - .github/workflows/build-listing.yml
       - .github/scripts/build_vpm_listing.py
-      - Website/**
       - source.json
       - .github/vpm/**
   workflow_dispatch:
@@ -57,75 +56,48 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: Check out the official VPM website template
+      - name: Check out the VRCLearn VPM listing template
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: vrchat-community/template-package
-          ref: 591e23fe5175b8279cc3998f65e81add604aabc9
-          path: official-template
+          repository: VRCLearn/Template-VPM-Listing
+          ref: e4169470ef440f1d484654acea5b89038282bbf5
+          path: listing-template
+          persist-credentials: false
 
-      - name: Check out the official VPM listing renderer
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
         with:
-          repository: vrchat-community/package-list-action
-          ref: cb31c3b5d17d1070d7741c61de2ca1b219224039
-          path: ci
+          node-version: '24'
 
-      - name: Render the official VPM listing website
+      - name: Install listing dependencies
+        run: npm --prefix listing-template ci --ignore-scripts
+
+      - name: Build the VPM index
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          cp source.json official-template/source.json
-          cp .github/vpm/vrclearn-banner.png official-template/Website/vrclearn-banner.png
-          cat .github/vpm/banner.css >> official-template/Website/styles.css
-          template=official-template/Website/index.html
-          if ! perl -0pi -e \
-            '$count = s{>Add to VCC<}{>Add to VCC/ALCOMD<}g; END { exit($count == 2 ? 0 : 1) }' \
-            "$template"; then
-            echo "The official template no longer contains exactly two Add to VCC buttons." >&2
-            exit 1
-          fi
-          if ! perl -0pi -e \
-            '$count = s{grid-template-columns="1fr 100px 220px"}{grid-template-columns="1fr 100px 280px"}g; END { exit($count == 1 ? 0 : 1) }' \
-            "$template"; then
-            echo "The official template no longer contains the expected package grid columns." >&2
-            exit 1
-          fi
-          script_template=official-template/Website/app.js
-          if ! perl -0pi -e \
-            '$count = s!\Q{{ if package.Description; package.Description; end; }}\E!{{ if package.Description; package.Description | string.escape; end; }}!g; END { exit($count == 1 ? 0 : 1) }' \
-            "$script_template"; then
-            echo "The official template no longer contains the expected package description expression." >&2
-            exit 1
-          fi
-          dotnet run \
-            --project ci/PackageBuilder/PackageBuilder.csproj \
-            --framework net8.0 \
-            -- BuildRepoListing \
-            --root ci \
-            --package-listing-source-folder "$GITHUB_WORKSPACE/official-template" \
-            --list-publish-directory "$GITHUB_WORKSPACE/official-template/Website" \
-            --current-package-name s-ilent.filamented \
-            --current-listing-url "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.vpm-empty-index.json"
-          node --input-type=module --check < "$script_template"
-
-      - name: Build the VPM listing
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          python .github/scripts/build_vpm_listing.py \
+          python -B .github/scripts/build_vpm_listing.py \
             --config source.json \
-            --output official-template/Website/dist \
-            --website official-template/Website
+            --output "$RUNNER_TEMP/vpm-index.json"
 
       - name: Ensure at least one package version exists
         run: |
-          package_count="$(jq '[.packages[]?.versions | length] | add // 0' official-template/Website/dist/index.json)"
+          package_count="$(jq '[.packages[]?.versions | length] | add // 0' "$RUNNER_TEMP/vpm-index.json")"
           if [[ "$package_count" == "0" ]]; then
             echo "No VPM package release was found." >&2
             exit 1
           fi
+
+      - name: Render the VRCLearn VPM listing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -B listing-template/tools/build_vpm_site.py \
+            --index "$RUNNER_TEMP/vpm-index.json" \
+            --config source.json \
+            --output dist/vpm-site \
+            --github-releases
+          node listing-template/tools/build-material.mjs dist/vpm-site
+          node --input-type=module --check < dist/vpm-site/app.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
@@ -133,7 +105,7 @@ jobs:
       - name: Upload the GitHub Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: official-template/Website/dist
+          path: dist/vpm-site
 
   deploy:
     needs: build

@@ -6,7 +6,6 @@ import io
 import json
 import os
 import re
-import shutil
 import sys
 import urllib.parse
 import urllib.request
@@ -28,8 +27,7 @@ STABLE_VERSION_PATTERN = re.compile(
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Build a VPM repository listing.")
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--website", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="VPM index JSON file")
     return parser.parse_args()
 
 
@@ -177,26 +175,6 @@ def build_listing(config, packages):
     }
 
 
-def prepare_output(website, output):
-    website = website.resolve()
-    output = output.resolve()
-    if output == website or website not in output.parents:
-        raise ValueError("The output directory must be a child of the website directory")
-
-    if output.exists():
-        shutil.rmtree(output)
-    output.mkdir(parents=True)
-
-    for source in website.iterdir():
-        if source == output:
-            continue
-        target = output / source.name
-        if source.is_dir():
-            shutil.copytree(source, target)
-        else:
-            shutil.copy2(source, target)
-
-
 def main():
     arguments = parse_arguments()
     with arguments.config.open(encoding="utf-8") as config_file:
@@ -208,11 +186,12 @@ def main():
     packages = collect_packages(releases, config["packageName"])
 
     listing = build_listing(config, packages)
-    prepare_output(arguments.website, arguments.output)
-    listing_path = arguments.output / "index.json"
+    listing_path = arguments.output
+    listing_path.parent.mkdir(parents=True, exist_ok=True)
     listing_path.write_text(
         json.dumps(listing, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(f"Wrote {listing_path} with {len(packages)} package(s)")
 

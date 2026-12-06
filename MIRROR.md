@@ -18,7 +18,7 @@ This repository mirrors [s-ilent/Filamented](https://gitlab.com/s-ilent/filament
 - If upstream changes without bumping `package.json`, the source mirror still updates, but the existing VPM release remains immutable and the workflow emits a warning.
 - The synchronization workflow calls the reusable release workflow with the exact validated mirror revision. Manual release runs remain available and may select an explicit revision.
 - The release job excludes mirror-only files and supplements the staged `package.json` with the VPM URL, original author metadata, and SPDX license identifier.
-- Each Release follows the official VRChat package template and attaches the VPM ZIP, UnityPackage, and staged `package.json`; the listing website uses the pinned official template.
+- Each Release follows the official VRChat package template and attaches the VPM ZIP, UnityPackage, and staged `package.json`. The listing website uses the pinned [VRCLearn VPM Listing Template](https://github.com/VRCLearn/Template-VPM-Listing) with the banner in this repository.
 
 The VPM listing is published at <https://vrclearn.github.io/filamented/index.json>.
 

@@ -8,7 +8,8 @@
         "email": "vpm@vrclearn.com"
     },
     "description": "VPM distribution mirror of s-ilent/Filamented.",
-    "bannerUrl": "vrclearn-banner.png",
+    "bannerUrl": ".github/vpm/vrclearn-banner.png",
+    "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
     "infoLink": {
         "text": "Source and documentation",
         "url": "https://github.com/VRCLearn/filamented"
