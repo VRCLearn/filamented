@@ -8,7 +8,16 @@
         "email": "vpm@vrclearn.com"
     },
     "description": "VPM distribution mirror of s-ilent/Filamented.",
+    "localizations": {
+        "zh-CN": {
+            "description": "s-ilent 的 Filamented 软件包的 VPM 分发镜像。"
+        },
+        "ja-JP": {
+            "description": "s-ilent の Filamented パッケージを配布する VPM ミラーです。"
+        }
+    },
     "bannerUrl": ".github/vpm/vrclearn-banner.png",
+    "bannerDarkUrl": ".github/vpm/vrclearn-banner-dark.png",
     "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
     "infoLink": {
         "text": "Source and documentation",
