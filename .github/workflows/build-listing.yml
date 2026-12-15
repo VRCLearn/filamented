@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: VRCLearn/Template-VPM-Listing
-          ref: e4169470ef440f1d484654acea5b89038282bbf5
+          ref: c17029db35650736a11ca07ad917fd641843481b
           path: listing-template
           persist-credentials: false
 

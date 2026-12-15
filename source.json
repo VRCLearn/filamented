@@ -14,6 +14,12 @@
         },
         "ja-JP": {
             "description": "s-ilent の Filamented パッケージを配布する VPM ミラーです。"
+        },
+        "zh-TW": {
+            "description": "s-ilent 的 Filamented 套件的 VPM 發布鏡像。"
+        },
+        "ko-KR": {
+            "description": "s-ilent의 Filamented 패키지를 배포하는 VPM 미러입니다."
         }
     },
     "bannerUrl": ".github/vpm/vrclearn-banner.png",
