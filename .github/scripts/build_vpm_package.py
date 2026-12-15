@@ -81,6 +81,23 @@ def supplement_manifest(manifest, repository, author):
     manifest["author"] = author | existing_author
     manifest["license"] = manifest.get("license") or "Apache-2.0"
     manifest["url"] = package_url
+
+    repository_url = f"https://github.com/{repository}"
+    manifest.setdefault("documentationUrl", f"{repository_url}#readme")
+    manifest.setdefault("licensesUrl", f"{repository_url}/blob/master/LICENSE.md")
+    manifest.setdefault("changelogUrl", f"{repository_url}/releases/tag/{tag}")
+    manifest.setdefault("keywords", ["unity", "shader", "filament", "pbr", "vrchat", "vpm"])
+
+    descriptions = {
+        "zh-TW": "將 Google Filament 渲染器的著色器移植到 Unity 標準著色器框架中，提升 Unity 的渲染品質。",
+        "ko-KR": "Google Filament 렌더러의 셰이더를 Unity 표준 셰이더 프레임워크에 이식해 렌더링 품질을 높입니다.",
+        "zh-CN": "将 Google Filament 渲染器的着色器移植到 Unity 标准着色器框架中，以提升 Unity 的渲染质量。",
+        "ja-JP": "Google の Filament レンダラーのシェーダーを Unity の Standard シェーダーの仕組みに移植し、Unity でより高品質なレンダリングを実現します。",
+    }
+    localizations = manifest.setdefault("localizations", {})
+    for locale, description in descriptions.items():
+        localizations.setdefault(locale, {}).setdefault("description", description)
+
     return {
         "archive_name": archive_name,
         "display_name": display_name,

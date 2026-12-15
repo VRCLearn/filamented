@@ -58,6 +58,10 @@ class BuildVpmListingTests(unittest.TestCase):
                         "name": "s-ilent.filamented",
                         "displayName": "Filamented",
                         "version": "1.4.0",
+                        "description": "Upstream English description",
+                        "localizations": {
+                            "ja-JP": {"displayName": "Filamented"},
+                        },
                     }
                 )
             )
@@ -83,6 +87,18 @@ class BuildVpmListingTests(unittest.TestCase):
             self.assertNotIn("source.json", names)
             self.assertEqual("Apache-2.0", manifest["license"])
             self.assertEqual("Silent", manifest["author"]["name"])
+            self.assertEqual("Upstream English description", manifest["description"])
+            localizations = manifest["localizations"]
+            self.assertEqual({"zh-CN", "zh-TW", "ja-JP", "ko-KR"}, set(localizations))
+            self.assertTrue(all(entry["description"] for entry in localizations.values()))
+            self.assertIn("shader", manifest["keywords"])
+            self.assertEqual("https://github.com/VRCLearn/filamented#readme", manifest["documentationUrl"])
+            self.assertTrue(manifest["licensesUrl"].endswith("/blob/master/LICENSE.md"))
+            self.assertTrue(manifest["changelogUrl"].endswith("/releases/tag/1.4.0"))
+            self.assertTrue(localizations["zh-CN"]["description"])
+            self.assertTrue(localizations["ja-JP"]["description"])
+            self.assertEqual("Filamented", localizations["ja-JP"]["displayName"])
+            self.assertEqual(manifest, json.loads(Path(metadata["manifest_path"]).read_bytes()))
             self.assertEqual("s-ilent.filamented", metadata["package_name"])
             self.assertEqual(
                 "s-ilent.filamented-1.4.0.unitypackage",
