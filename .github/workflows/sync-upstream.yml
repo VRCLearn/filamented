@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - .github/**
+      - MIRROR.md
+      - source.json
+      - website/**
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
