@@ -20,7 +20,7 @@ EXCLUDED_ROOT_PATHS = {
     ".git",
     ".github",
     "MIRROR.md",
-    "Website",
+    "website",
     "source.json",
 }
 

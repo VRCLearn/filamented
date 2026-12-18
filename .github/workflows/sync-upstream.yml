@@ -64,7 +64,7 @@ jobs:
             git diff --name-only "$merge_base" "$upstream_sha" -- \
               .github \
               MIRROR.md \
-              Website \
+              website \
               source.json
           )"
           if [[ -n "$protected_changes" ]]; then

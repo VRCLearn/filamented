@@ -1,60 +1,40 @@
-name: Build VPM repository listing
+name: Build VPM listing
 
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - .github/workflows/build-listing.yml
-      - .github/scripts/build_vpm_listing.py
-      - source.json
-      - .github/vpm/**
-  workflow_dispatch:
-  release:
-    types:
-      - created
-      - deleted
-      - edited
-      - published
-      - released
-      - unpublished
+    workflow_dispatch:
+    push:
+        paths:
+            - source.json
+            - website/**
+            - .github/workflows/build-listing.yml
+    schedule:
+        - cron: '37 3 * * *'
+    release:
+        types: [published, edited, unpublished, deleted]
 
 permissions: {}
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: true
-
 jobs:
-  request-release-refresh:
-    name: Queue a default-branch Pages refresh
-    if: github.event_name == 'release'
-    permissions:
-      actions: write
-      contents: read
-    runs-on: ubuntu-latest
-    steps:
-      - name: Dispatch the listing workflow on the default branch
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh workflow run build-listing.yml \
-            --repo "$GITHUB_REPOSITORY" \
-            --ref "$DEFAULT_BRANCH"
+    refresh:
+        if: github.event_name == 'release'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            actions: write
+        steps:
+            - name: Use the default branch for release events
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: gh workflow run build-listing.yml --ref "$DEFAULT_BRANCH"
 
-  publish:
-    if: github.event_name != 'release'
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
-    uses: VRCLearn/Template-VPM-Listing/.github/workflows/publish-listing.yml@07404002e092a10fffa5653fad0adc01dde350e8
-    with:
-      source: source.json
-      index-script: .github/scripts/build_vpm_listing.py
-      config-flag: --config
-      indent: 2
+    site:
+        if: github.event_name != 'release' && (github.event_name != 'schedule' || vars.VPM_SCHEDULED_REFRESH == 'true')
+        concurrency: vpm-pages
+        permissions:
+            contents: read
+            actions: read
+            pages: write
+            id-token: write
+        uses: VRCLearn/VPM-Builder-Action/.github/workflows/build-listing.yml@68409d168837d1bf568a64d6b929ccae41a9f36d

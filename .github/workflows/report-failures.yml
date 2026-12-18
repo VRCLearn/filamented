@@ -3,7 +3,7 @@ name: Report automation failures
 on:
   workflow_run:
     workflows:
-      - Build VPM repository listing
+      - Build VPM listing
       - Release VPM package
       - Sync upstream
     types:
@@ -178,7 +178,7 @@ jobs:
 
           default_branch="$(gh_read api "repos/${GITHUB_REPOSITORY}" --jq .default_branch)"
           workflows=(
-            "Build VPM repository listing"
+            "Build VPM listing"
             "Release VPM package"
             "Sync upstream"
           )

@@ -22,17 +22,20 @@
             "description": "s-ilent의 Filamented 패키지를 배포하는 VPM 미러입니다."
         }
     },
-    "bannerUrl": ".github/vpm/vrclearn-banner.png",
-    "bannerDarkUrl": ".github/vpm/vrclearn-banner-dark.png",
-    "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
+    "bannerUrl": "website/banner.png",
+    "bannerDarkUrl": "website/banner-dark.png",
+    "faviconUrl": "website/favicon.png",
     "infoLink": {
         "text": "Source and documentation",
         "url": "https://github.com/VRCLearn/filamented"
     },
-    "repository": "VRCLearn/filamented",
-    "packageName": "s-ilent.filamented",
+    "stableOnly": true,
     "githubRepos": [
-        "VRCLearn/filamented"
-    ],
-    "source": "https://gitlab.com/s-ilent/filamented"
+        {
+            "repo": "VRCLearn/filamented",
+            "packages": [
+                "s-ilent.filamented"
+            ]
+        }
+    ]
 }
